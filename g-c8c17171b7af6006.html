@@ -587,7 +587,7 @@ body{font-size:15px}
 .cpx .cwh .ws b{font-family:Consolas,monospace;font-size:calc(34*var(--cpu));font-weight:700;color:var(--k-gold);line-height:.95}
 .cpx .cwh .ws small{font-size:calc(15*var(--cpu));font-weight:600;color:#9AA5AF;white-space:nowrap;font-variant-numeric:tabular-nums}
 .cpx .cr{height:calc(31*var(--cpu))}
-.cpx.cpz .cpf{display:none}
+.cpx .cpf{container-type:size}@container (max-height:70px){.cpx .cpf>*{visibility:hidden}}@media (max-height:800px){@container (min-height:50px){.cpx .cpf>*{visibility:visible!important}}}   /* R13.100 no heading without its lines */
 .cpx.cpt .cr{height:calc(28*var(--cpu))}.cpx.cpt .cair{line-height:calc(26*var(--cpu))}.cpx.cpt .ac .kimg{width:calc(27*var(--cpu))!important;height:calc(27*var(--cpu))!important}
 .cpx .cr+.cr{border-top:1px solid #222A32}
 .cpx .bl{display:flex;align-items:center;gap:calc(4*var(--cpu));min-width:0;white-space:nowrap}
@@ -1459,7 +1459,7 @@ const TEAMS=[{id:'alpha',n:'Wing 1',full:'Kadena Air Base',hub:'Kadena AB',c:'#8
 const TM=Object.fromEntries(TEAMS.map(t=>[t.id,t]));
 const VIS=()=>TEAMS.filter(t=>S.show[t.id]!==false);   // wings shown on the projector board
 const SHIFTS=[['DAY SHIFT','0600–1400'],['SWING SHIFT','1400–2200'],['MID SHIFT','2200–0600']];
-const APP_VER='1.17.580';   // shown on every screen; bump on each release
+const APP_VER='1.17.581';   // shown on every screen; bump on each release
 const CLOCK_MIN=t=>((S&&S.timerMin)||20)/((S&&S.speed)||1);   /* R11.417 game speed */     // owner 11-11: 20-minute turns by default (was 30); Game setup can change it
 const INTENT={crisis:[['Observe','708 805 807 905 907'],['Assure','308 309 705 706 805 905'],['Shape','125 708 805 807 904 905 907'],['Persuade','805 806 906 907']],
               conflict:[['Deter','308 309 705 706 805 905'],['Subdue','806 906'],['Compel','125 805 806 906'],['Eradicate','407 507 606']]};
@@ -2540,7 +2540,7 @@ function cpxRow(team,b,c){ const hub=b&&(b.role==='mob'||b.role==='hub'), st=b?c
   return `<div class="cr${st?' s-'+st[0]:full?' s-g':''}"><span class="bl"><b class="hx">${hx}</b>${b&&!hub?`<span class="dots">${[0,1,2,3,4].map(k=>`<u${k<(full?5:n)?' class="on"':''}></u>`).join('')}</span>`:''}${tag}</span>${['ftr','c17','c5','c130'].map(k=>c[k]?`<span class="ac"><i class="kimg ${kid('SILBADGE',k==='ftr'?FTYPE[team]:k)}"></i><b>${c[k]}</b></span>`:'<span></span>').join('')}</div>`; }
 function cpxTxt(m){ return String(m||'').replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[ch]).replace(/\b(\d{3})\b/g,'<b class="hx">$1</b>'); }
 function caocPanelHtml(){ const goal=S.winPts||250, ct=classTotal(), vis=VIS(), sc=vis.map(t=>Math.max(0,netScore(S.pts[t.id]))), tot=sc.reduce((a,b)=>a+b,0), k=tot>goal?goal/tot:1;
-  const cpLn=vis.reduce((a,t)=>{ const n=cpxAir(t.id).length; return a+(S.bases[t.id]||[]).length+(n>2?2:n?1:0); },0);   /* R13.072 */ let h=`<div class="cpx${cpLn>22?' cpt':''}${cpLn>23?' cpz':''}"><div class="cpc"><span class="lb">CLASS</span><div class="cbar">${vis.map((t,i)=>`<b style="width:${(sc[i]*k/goal*100).toFixed(2)}%;background:${t.c}"></b>`).join('')}</div><span class="cv"><em${ptGlow('cxT',ct)}>${ct}</em><i> / ${goal}</i></span></div>`;
+  const cpLn=vis.reduce((a,t)=>{ const n=cpxAir(t.id).length; return a+(S.bases[t.id]||[]).length+(n>2?2:n?1:0); },0);   /* R13.072 */ let h=`<div class="cpx${cpLn>22?' cpt':''}"><div class="cpc"><span class="lb">CLASS</span><div class="cbar">${vis.map((t,i)=>`<b style="width:${(sc[i]*k/goal*100).toFixed(2)}%;background:${t.c}"></b>`).join('')}</div><span class="cv"><em${ptGlow('cxT',ct)}>${ct}</em><i> / ${goal}</i></span></div>`;
   h+=`<div class="cph"><span>BASE · IOC</span><span>FTR</span><span>C-17</span><span>C-5</span><span>C-130</span></div><div class="cpw">`;
   for(const t of vis){ const p=S.pts[t.id], bs=S.bases[t.id]||[], rc=rampCounts(t.id), air=cpxAir(t.id), ord=bs.filter(b=>b.role==='mob'||b.role==='hub').concat(bs.filter(b=>!(b.role==='mob'||b.role==='hub'))), net=netScore(p);
     const extra=Object.keys(rc).filter(hx=>!bs.some(b=>b.hex===hx)&&Object.values(rc[hx]).some(v=>v>0));   /* aircraft at a hex that is not (or no longer) a base */
@@ -2682,7 +2682,7 @@ const WHATSNEW=['Bots take over (Game menu): bots play all four wings from the i
   'Fixed: the instructor map no longer slides under the panel, and a refused request no longer stays pending on a student laptop.'];   /* R11.262 (11-15) */
 function wTextSize(d){ let z=1; try{ z=+localStorage.getItem('kfa-wz')||1; }catch(e){} z=Math.max(1,Math.min(1.3,Math.round((z+d*0.15)*100)/100)); try{ localStorage.setItem('kfa-wz',String(z)); }catch(e){} document.documentElement.style.setProperty('--wz',String(z)); const s=document.querySelector('.wzs'); if(s) s.textContent=Math.round(z*100)+'%'; }   /* R11.232 */
 if(MODE==='wing') setTimeout(()=>{ try{ wTextSize(0); }catch(e){} },300);
-const KFA_BUILT='01 Dec 2026 11:48';
+const KFA_BUILT='01 Dec 2026 12:50';
 /* R11.213 milestone flash: IOC / FOC turns the hex gold for 2.6 s on every screen; the wing that did it gets a notice */
 function msFlash(hex,st){ try{ const find=()=>[...document.querySelectorAll(`polygon.hex[data-id="${hex}"]`)].find(p=>p.getBoundingClientRect().width>0); const p0=find(); if(!p0||!HX[hex]) return; const s0=p0.ownerSVGElement; if(!s0) return;
   const box=document.createElement('div'); box.className='msfl'; const h=HX[hex];
@@ -4694,8 +4694,8 @@ function landFighters(){ const L=(S.fmoves||[]).filter(fmLanded); if(!L.length) 
 function moveFighters(){ const keep=[]; for(const m of S.fmoves){ m.moved=+((m.moved||0)+FRANGE*((m.lfTurn===S.turn&&m.lf)?(1-m.lf):1)).toFixed(4);   /* R11.177 */ if(m.moved<fmDist(m)){ keep.push(m); continue; } if(m.mission&&!m.mission.back){ if(missionStrike(m)) keep.push(m); continue; } if(fmDivert(m)){ keep.push(m); continue; }
     const own=S.bases[m.team].some(b=>b.hex===m.to), to=own?m.to:HOME[m.team]; fmRefund(m,to); S.fighters[m.team][to]=(S.fighters[m.team][to]||0)+m.n; log(`${TM[m.team].n}: ${m.n} ${FTYPE[m.team]} arrived at ${to}${own?'':' (their spoke is gone; landed at the hub)'}`); } S.fmoves=keep; }
 function muniWhy(team,hex,n,k,target){ if(!S.orders||S.orders.sit!=='conflict') return ''; const sc=sclOf(team,k,target), av=availAt(team,hex), bm=av.bomb||0, ms=av.aamissile||0, b=S.bases[team].find(x=>x.hex===hex), nF=fuelNeed(team,hex), nB=n*sc.b-bm, nM=n*sc.m-ms;   /* R11.800 names exactly what is missing */
-  if(nB<=0&&nM<=0&&!nF) return ''; const L=[]; if(nB>0) L.push(`${nB} more bomb${nB===1?'':'s'}`); if(nM>0) L.push(`${nM} more air-to-air missile${nM===1?'':'s'}`); if(nF) L.push('Fuel');
-  const fit=Math.min(sc.b?Math.floor(bm/sc.b):99,sc.m?Math.floor(ms/sc.m):99); return `Needs ${L.length>1?L.slice(0,-1).join(', ')+' and '+L[L.length-1]:L[0]} at ${hex}${!nF&&fit>0&&fit<n?` (or send ${fit})`:''}`; }   /* R11.466 R11.544 by load */
+  if(nB<=0&&nM<=0&&!nF) return ''; const L=[]; if(nB>0) L.push(`${nB} more bomb${nB===1?'':'s'}`); if(nM>0) L.push(`${nM} more air-to-air missile${nM===1?'':'s'}`); if(nF) L.push('Fuel'); const as0=b&&b.role!=='mob'&&b.role!=='hub'?assignedAt(team,hex):{}, tb=nB>0?as0.bomb||0:0, tm=nM>0?as0.aamissile||0:0, onT=[tb?`${tb} bomb${tb===1?'':'s'}`:'',tm?`${tm} missile${tm===1?'':'s'}`:''].filter(Boolean).join(' and ');   /* R13.101 */
+  const fit=Math.min(sc.b?Math.floor(bm/sc.b):99,sc.m?Math.floor(ms/sc.m):99); return `Needs ${L.length>1?L.slice(0,-1).join(', ')+' and '+L[L.length-1]:L[0]} at ${hex}${!nF&&fit>0&&fit<n?` (or send ${fit})`:''}${onT?`. ${onT} there ${tb+tm===1?'is':'are'} on tasks`:''}`; }   /* R11.466 R11.544 by load */
 function fuelKeep(team,hex){ const b=S.bases[team].find(x=>x.hex===hex); return S.orders&&S.orders.sit==='conflict'&&b&&b.role!=='mob'&&b.role!=='hub'&&(fightersAt(team,hex)||0)>0?1:0; }   /* R11.865 Fuel held back for a sortie */
 function fuelNeed(team,hex){ const b=S.bases[team].find(x=>x.hex===hex); return !!(S.orders&&S.orders.sit==='conflict'&&b&&b.role!=='mob'&&!((availAt(team,hex).fuel||0)>0)); }   /* R11.800 1 Fuel per spoke sortie */
 function fuelTake(team,hex){ const b=S.bases[team].find(x=>x.hex===hex); if(!(S.orders&&S.orders.sit==='conflict')||!b||b.role==='mob') return; const inv=invAt(team,hex); inv.fuel=(inv.fuel||0)-1; if(inv.fuel<=0) delete inv.fuel; }
